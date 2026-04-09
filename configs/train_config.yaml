@@ -1,0 +1,70 @@
+# SAHBI - Phase 1 training configuration
+# All hyperparameters are read from this file. Edit here, not in train.py.
+
+project:
+  name: SAHBI
+  phase: 1
+  hub_repo_id: ychmirrou/SAHBI-whisper-darija
+  output_dir: ./outputs/sahbi-whisper-darija
+  seed: 42
+
+model:
+  base_model: openai/whisper-small
+  language: arabic
+  task: transcribe
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  bias: none
+  target_modules:
+    - q_proj
+    - v_proj
+    - k_proj
+    - out_proj
+    - fc1
+    - fc2
+
+data:
+  sampling_rate: 16000
+  test_size: 0.1
+  shuffle_seed: 42
+  max_input_length_s: 30.0
+  min_input_length_s: 1.0
+  datasets:
+    - name: atlasia/DODa-audio-dataset
+      split: train
+    - name: atlasia/Moroccan-Darija-Wiki-Audio-Dataset
+      split: train
+    - name: ayoubkirouane/darija-stt-mix
+      split: train
+  text_columns:
+    - darija_ar
+    - transcription
+    - text
+    - sentence
+  audio_column: audio
+
+training:
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 2
+  learning_rate: 1.0e-4
+  warmup_steps: 100
+  max_steps: 2000
+  fp16: true
+  eval_steps: 200
+  save_steps: 200
+  logging_steps: 25
+  save_total_limit: 3
+  predict_with_generate: true
+  generation_max_length: 225
+  gradient_checkpointing: true
+  remove_unused_columns: false
+  label_names:
+    - labels
+  report_to: none
+  load_best_model_at_end: true
+  metric_for_best_model: wer
+  greater_is_better: false
