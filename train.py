@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 from pathlib import Path
 
 import yaml
+from huggingface_hub import HfApi, HfFolder
 
 from src.data import (
     DataCollatorSpeechSeq2SeqWithPadding,
@@ -28,6 +30,25 @@ def load_config(path: str) -> dict:
 
 
 def main() -> None:
+    # -- HF authentication (fail fast) ------------------------------------
+    token = HfFolder.get_token() or os.environ.get("HF_TOKEN")
+    if not token:
+        print(
+            "[SAHBI] ERROR: Not authenticated with HuggingFace.\n"
+            "  Some datasets are gated and require a token.\n"
+            "  Run `huggingface-cli login` or set the HF_TOKEN env var.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    os.environ["HF_TOKEN"] = token
+    os.environ["HUGGING_FACE_HUB_TOKEN"] = token
+    try:
+        user_info = HfApi().whoami(token=token)
+        print(f"[SAHBI] Authenticated as: {user_info['name']}")
+    except Exception as exc:
+        print(f"[SAHBI] ERROR: HF token is invalid — {exc}", file=sys.stderr)
+        sys.exit(1)
+
     parser = argparse.ArgumentParser(description="Train SAHBI Whisper+LoRA on Darija")
     parser.add_argument(
         "--config",

@@ -56,6 +56,22 @@ model-index:
 
 ---
 
+## Prerequisites
+
+Before training, you must authenticate with HuggingFace to access gated datasets:
+
+1. **Create a token** — go to [HuggingFace Settings > Access Tokens](https://huggingface.co/settings/tokens) and create a fine-grained token with **"Read access to public gated repos"** permission.
+2. **Accept dataset terms** — visit <https://huggingface.co/datasets/atlasia/DODa-audio-dataset> and accept the gated access terms.
+3. **Log in** — run `huggingface-cli login` and paste your token (or set the `HF_TOKEN` environment variable).
+
+You can verify your setup with:
+
+```bash
+python scripts/check_hf_auth.py
+```
+
+---
+
 ## Usage
 
 ### With a merged model (recommended)

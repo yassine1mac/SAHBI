@@ -8,6 +8,7 @@ this module auto-detects which one to use from a candidate list.
 
 from __future__ import annotations
 
+import logging
 from typing import Iterable, List, Optional
 
 from datasets import (
@@ -17,6 +18,9 @@ from datasets import (
     concatenate_datasets,
     load_dataset,
 )
+from huggingface_hub import HfFolder
+
+logger = logging.getLogger(__name__)
 
 
 def detect_text_column(dataset: Dataset, candidates: Iterable[str]) -> str:
@@ -77,13 +81,24 @@ def load_and_concatenate_datasets(
     Each entry in ``dataset_specs`` must be a dict with at least ``name`` and
     optionally ``split`` (defaults to ``train``) and ``config``.
     """
+    token = HfFolder.get_token()
+    if not token:
+        raise EnvironmentError(
+            "No HuggingFace token found. Some datasets (e.g. atlasia/DODa-audio-dataset) "
+            "are gated and require authentication.\n"
+            "  1. Run: huggingface-cli login\n"
+            "  2. Or set the HF_TOKEN environment variable.\n"
+            "  3. Make sure you have accepted the dataset terms on the HF Hub."
+        )
+    logger.info("HF token found: %s...", token[:10])
+
     parts: List[Dataset] = []
     for spec in dataset_specs:
         name = spec["name"]
         split = spec.get("split", "train")
         config = spec.get("config")
 
-        ds = load_dataset(name, config, split=split, cache_dir=cache_dir)
+        ds = load_dataset(name, config, split=split, cache_dir=cache_dir, token=True)
         ds = _normalize_single_dataset(
             ds,
             audio_column=audio_column,
