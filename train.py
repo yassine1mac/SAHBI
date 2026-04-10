@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 import yaml
-from huggingface_hub import HfApi, HfFolder
+from huggingface_hub import HfApi, get_token
 
 from src.data import (
     DataCollatorSpeechSeq2SeqWithPadding,
@@ -31,7 +31,7 @@ def load_config(path: str) -> dict:
 
 def main() -> None:
     # -- HF authentication (fail fast) ------------------------------------
-    token = HfFolder.get_token() or os.environ.get("HF_TOKEN")
+    token = get_token() or os.environ.get("HF_TOKEN")
     if not token:
         print(
             "[SAHBI] ERROR: Not authenticated with HuggingFace.\n"

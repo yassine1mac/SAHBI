@@ -18,7 +18,7 @@ from datasets import (
     concatenate_datasets,
     load_dataset,
 )
-from huggingface_hub import HfFolder
+from huggingface_hub import get_token
 
 logger = logging.getLogger(__name__)
 
@@ -81,7 +81,7 @@ def load_and_concatenate_datasets(
     Each entry in ``dataset_specs`` must be a dict with at least ``name`` and
     optionally ``split`` (defaults to ``train``) and ``config``.
     """
-    token = HfFolder.get_token()
+    token = get_token()
     if not token:
         raise EnvironmentError(
             "No HuggingFace token found. Some datasets (e.g. atlasia/DODa-audio-dataset) "

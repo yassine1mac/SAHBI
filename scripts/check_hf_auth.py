@@ -7,11 +7,11 @@ import os
 import sys
 
 import yaml
-from huggingface_hub import HfApi, HfFolder
+from huggingface_hub import HfApi, get_token
 
 
 def main() -> int:
-    token = HfFolder.get_token() or os.environ.get("HF_TOKEN")
+    token = get_token() or os.environ.get("HF_TOKEN")
 
     print("=" * 55)
     print("  SAHBI — HuggingFace Authentication Check")
