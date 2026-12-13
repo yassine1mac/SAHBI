@@ -56,6 +56,40 @@ model-index:
 
 ---
 
+## How it works
+
+```mermaid
+flowchart LR
+    D["3 public Darija<br/>speech datasets"] --> P["Load, resample to 16 kHz,<br/>log-Mel features"]
+    P --> T["Whisper-small + LoRA adapters<br/>(Seq2SeqTrainer, fp16)"]
+    T --> E["WER on a 10% held-out split"]
+    T --> M["Merged model<br/>→ Hugging Face Hub"]
+    M --> I["SahbiTranscriber · Gradio demo"]
+```
+
+## Project status
+
+| Part | Status |
+|---|---|
+| Data layer (loading, preprocessing, collator) | Done |
+| LoRA training pipeline and config | Done |
+| WER evaluation script | Done |
+| Inference helper, Gradio demo, Hub upload script | Done |
+| Published WER figure | Not yet: the model card has no WER value so far. It will be added here once the evaluation run is final. |
+| Phase 2: the voice assistant on top of the ASR model | Planned |
+
+## Repository layout
+
+```
+configs/train_config.yaml   all hyper-parameters (single source of truth)
+src/data/                   dataset loading, preprocessing, collator
+src/model/whisper_lora.py   Whisper + LoRA factory (peft)
+src/training/trainer.py     Seq2SeqTrainer with WER metric
+src/inference/transcribe.py SahbiTranscriber (merged model or base + adapter)
+train.py · evaluate.py · demo.py · push_to_hub.py   CLI entry points
+notebooks/                  self-contained Colab notebook
+```
+
 ## Prerequisites
 
 Before training, you must authenticate with HuggingFace to access gated datasets:
